@@ -1,0 +1,85 @@
+/* PLANT DISEASE IDENTIFICATION SYSTEM */
+
+:- dynamic xpositive/1.
+:- dynamic xnegative/1.
+
+go :-
+    clear_facts,
+    hypothesis(Disease), !,
+    write('The plant probably has: '),
+    write(Disease), nl,
+    clear_facts.
+
+go :-
+    write('Sorry, I cannot identify the plant disease.'), nl,
+    clear_facts.
+
+positive(_, Symptom) :-
+    xpositive(Symptom), !.
+
+positive(Query, Symptom) :-
+    \+ xnegative(Symptom),
+    ask(Query, Symptom, Reply),
+    Reply = y.
+
+ask(Query, Symptom, Reply) :-
+    write(Query), nl,
+    read(Reply),
+    remember(Symptom, Reply).
+
+remember(Symptom, y) :-
+    assertz(xpositive(Symptom)).
+
+remember(Symptom, n) :-
+    assertz(xnegative(Symptom)).
+
+clear_facts :-
+    retractall(xpositive(_)),
+    retractall(xnegative(_)).
+
+symptom(yellow_leaves) :-
+    positive('Are the leaves turning yellow? (y/n)', yellow_leaves).
+
+symptom(white_patches) :-
+    positive('Are there white patches on leaves? (y/n)', white_patches).
+
+symptom(leaf_wilting) :-
+    positive('Are the leaves wilting? (y/n)', leaf_wilting).
+
+symptom(soft_roots) :-
+    positive('Are the roots soft or mushy? (y/n)', soft_roots).
+
+symptom(bad_smell) :-
+    positive('Are the roots emitting a bad smell? (y/n)', bad_smell).
+
+symptom(brown_spots) :-
+    positive('Are there brown spots on leaves? (y/n)', brown_spots).
+
+symptom(leaf_drop) :-
+    positive('Are the leaves dropping prematurely? (y/n)', leaf_drop).
+
+symptom(no_spots) :-
+    positive('Are there no brown spots? (y/n)', no_spots).
+
+symptom(no_white_patches) :-
+    positive('Are there no white patches? (y/n)', no_white_patches).
+
+hypothesis(fungal_infection) :-
+    symptom(white_patches),
+    symptom(leaf_wilting),
+    symptom(yellow_leaves).
+
+hypothesis(root_rot) :-
+    symptom(soft_roots),
+    symptom(bad_smell),
+    symptom(yellow_leaves).
+
+hypothesis(leaf_blight) :-
+    symptom(brown_spots),
+    symptom(leaf_drop).
+
+hypothesis(healthy_plant) :-
+    symptom(no_spots),
+    symptom(no_white_patches),
+    \+ xpositive(yellow_leaves),
+    \+ xpositive(leaf_wilting).
