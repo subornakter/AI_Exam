@@ -1,0 +1,76 @@
+/* CROP FERTILIZER RECOMMENDATION SYSTEM */
+
+:- dynamic xpositive/1.
+:- dynamic xnegative/1.
+
+go :-
+    clear_facts,
+    hypothesis(Fertilizer), !,
+    write('Recommended fertilizer: '),
+    write(Fertilizer), nl,
+    clear_facts.
+
+go :-
+    write('Sorry, no suitable fertilizer found.'), nl,
+    clear_facts.
+
+positive(_, Condition) :-
+    xpositive(Condition), !.
+
+positive(Query, Condition) :-
+    \+ xnegative(Condition),
+    ask(Query, Condition, Reply),
+    Reply = y.
+
+ask(Query, Condition, Reply) :-
+    write(Query), nl,
+    read(Reply),
+    remember(Condition, Reply).
+
+remember(Condition, y) :-
+    assertz(xpositive(Condition)).
+
+remember(Condition, n) :-
+    assertz(xnegative(Condition)).
+
+clear_facts :-
+    retractall(xpositive(_)),
+    retractall(xnegative(_)).
+
+condition(sandy_soil) :-
+    positive('Is the soil sandy? (y/n)', sandy_soil).
+
+condition(yellow_leaves) :-
+    positive('Is the crop showing yellowing of leaves? (y/n)', yellow_leaves).
+
+condition(slow_growth) :-
+    positive('Is the crop growing slowly? (y/n)', slow_growth).
+
+condition(acidic_soil) :-
+    positive('Is the soil acidic? (y/n)', acidic_soil).
+
+condition(flowering) :-
+    positive('Is the crop in flowering stage? (y/n)', flowering).
+
+condition(fruiting) :-
+    positive('Is the crop in fruiting stage? (y/n)', fruiting).
+
+condition(poor_roots) :-
+    positive('Does the crop have weak root growth? (y/n)', poor_roots).
+
+hypothesis(nitrogen_fertilizer_urea) :-
+    condition(yellow_leaves),
+    condition(slow_growth),
+    condition(sandy_soil).
+
+hypothesis(phosphorus_fertilizer) :-
+    condition(poor_roots),
+    condition(flowering).
+
+hypothesis(potassium_fertilizer) :-
+    condition(fruiting),
+    condition(sandy_soil).
+
+hypothesis(organic_fertilizer) :-
+    condition(acidic_soil),
+    condition(slow_growth).
