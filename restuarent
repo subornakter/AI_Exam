@@ -1,0 +1,79 @@
+/* RESTAURANT MENU RECOMMENDATION SYSTEM */
+
+:- dynamic xpositive/1.
+:- dynamic xnegative/1.
+
+go :-
+    clear_facts,
+    hypothesis(Dish), !,
+    write('Recommended dish: '),
+    write(Dish), nl,
+    clear_facts.
+
+go :-
+    write('Sorry, no suitable menu found.'), nl,
+    clear_facts.
+
+positive(_, Preference) :-
+    xpositive(Preference), !.
+
+positive(Query, Preference) :-
+    \+ xnegative(Preference),
+    ask(Query, Preference, Reply),
+    Reply = y.
+
+ask(Query, Preference, Reply) :-
+    write(Query), nl,
+    read(Reply),
+    remember(Preference, Reply).
+
+remember(Preference, y) :-
+    assertz(xpositive(Preference)).
+
+remember(Preference, n) :-
+    assertz(xnegative(Preference)).
+
+clear_facts :-
+    retractall(xpositive(_)),
+    retractall(xnegative(_)).
+
+preference(vegetarian) :-
+    positive('Do you prefer vegetarian food? (y/n)', vegetarian).
+
+preference(spicy) :-
+    positive('Do you like spicy dishes? (y/n)', spicy).
+
+preference(dairy_allergy) :-
+    positive('Are you allergic to dairy products? (y/n)', dairy_allergy).
+
+preference(chicken) :-
+    positive('Do you like chicken? (y/n)', chicken).
+
+preference(rice) :-
+    positive('Do you prefer rice-based food? (y/n)', rice).
+
+preference(mild_spicy) :-
+    positive('Do you prefer mildly spicy food? (y/n)', mild_spicy).
+
+hypothesis(vegetable_biryani) :-
+    preference(vegetarian),
+    preference(spicy),
+    preference(rice),
+    \+ xpositive(dairy_allergy).
+
+hypothesis(grilled_chicken) :-
+    \+ xpositive(vegetarian),
+    preference(chicken),
+    preference(mild_spicy),
+    \+ xpositive(dairy_allergy).
+
+hypothesis(vegetable_salad) :-
+    preference(vegetarian),
+    \+ xpositive(spicy),
+    \+ xpositive(dairy_allergy).
+
+hypothesis(chicken_curry) :-
+    \+ xpositive(vegetarian),
+    preference(chicken),
+    preference(spicy),
+    \+ xpositive(dairy_allergy).
